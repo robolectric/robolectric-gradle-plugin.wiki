@@ -1,0 +1,34 @@
+# Gradle Task to Fix IML File
+
+The following task can be used to automatically fix IntelliJ IML files that have been mangled by Android Studio. Add the following to your build.gradle:
+
+```groovy
+task initGradleTest << {
+    def imlFile = project.name + '.iml'
+    def parse = new XmlParser().parse(imlFile)
+    def modulePath = parse.@'external.linked.project.path'
+
+    // It's Robolectric Default ouputPath
+    def outputTestPath = "file://$modulePath/build/test-classes"
+    def moduleComponent = parse.component.find { it.@name == 'NewModuleRootManager' }
+    def outputTest = moduleComponent.find {it.name() == 'output-test'}
+
+    if (outputTest != null) {
+        outputTest.@url = outputTestPath
+    } else {
+        moduleComponent.appendNode('output-test', [url : outputTestPath])
+    }
+
+    // jdk orderEntry must be last
+    def orderEntry = moduleComponent.orderEntry
+    def jdkOrderEntry = orderEntry.find { it.@type == 'jdk' }
+    moduleComponent.remove(jdkOrderEntry)
+    moduleComponent.append(jdkOrderEntry)
+
+    // rewrite $project.iml file
+    FileWriter fileWriter = new FileWriter(imlFile)
+    new XmlNodePrinter(new PrintWriter(fileWriter)).print(parse)
+}
+
+tasks.preBuild.dependsOn initGradleTest
+```
