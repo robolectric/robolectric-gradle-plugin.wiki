@@ -4,8 +4,12 @@ The following task can be used to automatically fix IntelliJ IML files that have
 
 ```groovy
 task initGradleTest << {
-    def imlFile = project.name + '.iml'
+
+    // Get project.iml File' Absolute Path
+    def imlFile = project.projectDir.absolutePath + '/' + project.name + '.iml'
+
     def parse = new XmlParser().parse(imlFile)
+
     def modulePath = parse.@'external.linked.project.path'
 
     // It's Robolectric Default ouputPath
@@ -28,7 +32,22 @@ task initGradleTest << {
     // rewrite $project.iml file
     FileWriter fileWriter = new FileWriter(imlFile)
     new XmlNodePrinter(new PrintWriter(fileWriter)).print(parse)
+
+
 }
 
 tasks.preBuild.dependsOn initGradleTest
+
+android.applicationVariants.all { variant ->
+
+    if (variant.buildType.name == 'debug') {
+        // only compile dependsOn debug
+        def capitalizedFlavorName = variant.name.capitalize()
+
+        def originCompileTestTask = tasks.getByName("compile${capitalizedFlavorName}TestJava")
+        def robolectricCompileTask = tasks.getByName("compileTest${capitalizedFlavorName}Java")
+
+        originCompileTestTask.dependsOn robolectricCompileTask
+    }
+}
 ```
