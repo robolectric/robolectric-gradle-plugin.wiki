@@ -8,6 +8,8 @@ task initGradleTest << {
     // Get project.iml File' Absolute Path
     def imlFile = project.projectDir.absolutePath + '/' + project.name + '.iml'
 
+    if (!file(imlFile).exists()) return
+
     def parse = new XmlParser().parse(imlFile)
 
     def modulePath = parse.@'external.linked.project.path'
