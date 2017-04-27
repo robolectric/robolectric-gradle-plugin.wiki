@@ -1,3 +1,5 @@
+# DEPRECATED, please disregard!
+
 # Performing a Release
 
 0. Make sure Travis is passing and the version in build.gradle is bumped
