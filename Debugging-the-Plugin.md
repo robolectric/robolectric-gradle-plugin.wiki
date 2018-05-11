@@ -6,7 +6,7 @@ You can run the plugin in the debugger, but it takes some setup.
 
     ```
     GRADLE_OPTS="-Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=y,address=5006"
-    ./gradlew test --no-daemon -Dorg.gradle.debug=true
+    ./gradlew test --no-daemon
     ```
 
 2. Point a remote debugger to port 5006. In Intellij set up 'Remote' Debug configuration and set the port (actual port can be changed)
